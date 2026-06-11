@@ -1,0 +1,38 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database and vectors
+data/finsight_rag.db
+data/chromadb/
+data/raw/
+*.db
+*.sqlite3
+
+# Logs
+ingest_log.txt
+*.log
+
+# Caches
+.pytest_cache/
+.pyre/
+.mypy_cache/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

@@ -1,0 +1,94 @@
+{
+  "questions": [
+    {
+      "id": "q001",
+      "type": "factual",
+      "question": "What was Apple's total net revenue for fiscal year 2023?",
+      "tickers": ["AAPL"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Apple's total net revenue for fiscal year 2023 was $383.3 billion, a decline from $394.3 billion in fiscal year 2022."
+    },
+    {
+      "id": "q002",
+      "type": "factual",
+      "question": "What was Microsoft's net income in fiscal year 2023?",
+      "tickers": ["MSFT"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Microsoft's net income for fiscal year 2023 was $72.4 billion."
+    },
+    {
+      "id": "q003",
+      "type": "factual",
+      "question": "What was JPMorgan Chase's total assets as of December 31, 2022?",
+      "tickers": ["JPM"],
+      "years": [2022],
+      "filing_types": ["10-K"],
+      "ground_truth": "JPMorgan Chase's total assets were approximately $3.7 trillion as of December 31, 2022."
+    },
+    {
+      "id": "q004",
+      "type": "factual",
+      "question": "What were Apple's earnings per share (EPS) for fiscal 2023?",
+      "tickers": ["AAPL"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Apple's diluted earnings per share for fiscal year 2023 were $6.13."
+    },
+    {
+      "id": "q005",
+      "type": "factual",
+      "question": "How many employees did Microsoft have as of June 2023?",
+      "tickers": ["MSFT"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Microsoft had approximately 221,000 employees as of June 30, 2023."
+    },
+    {
+      "id": "q006",
+      "type": "comparative",
+      "question": "Compare Apple and Microsoft gross profit margins in fiscal year 2023.",
+      "tickers": ["AAPL", "MSFT"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "In fiscal year 2023, Apple's gross margin was approximately 44.1% while Microsoft's was approximately 71.8%, indicating Microsoft has significantly higher gross profitability."
+    },
+    {
+      "id": "q007",
+      "type": "comparative",
+      "question": "How did JPMorgan Chase's revenue compare to Goldman Sachs in 2022?",
+      "tickers": ["JPM", "GS"],
+      "years": [2022],
+      "filing_types": ["10-K"],
+      "ground_truth": "JPMorgan Chase had significantly higher net revenue compared to Goldman Sachs in 2022, with JPM reporting approximately $128.7 billion versus Goldman's $47.4 billion."
+    },
+    {
+      "id": "q008",
+      "type": "trend",
+      "question": "How has Apple's iPhone revenue trended from 2021 to 2023?",
+      "tickers": ["AAPL"],
+      "years": [2021, 2022, 2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Apple's iPhone revenue grew from $191.9B in FY2021 to $205.5B in FY2022, then declined slightly to $200.6B in FY2023."
+    },
+    {
+      "id": "q009",
+      "type": "trend",
+      "question": "What has been the trend in Microsoft's Azure cloud revenue growth?",
+      "tickers": ["MSFT"],
+      "years": [2021, 2022, 2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Microsoft's Intelligent Cloud segment has shown consistent growth, driven by Azure's strong adoption. Growth rates have moderated from 46% in FY2021 to approximately 29% in FY2023 as the base expands."
+    },
+    {
+      "id": "q010",
+      "type": "risk",
+      "question": "What are Apple's primary competition risk factors mentioned in its 10-K?",
+      "tickers": ["AAPL"],
+      "years": [2023],
+      "filing_types": ["10-K"],
+      "ground_truth": "Apple's competition risks include intense competition in all product categories, competitors having greater resources, rapid technological change, price competition, and the need to continue innovating."
+    }
+  ]
+}

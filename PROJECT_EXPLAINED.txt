@@ -1,0 +1,336 @@
+================================================================================
+                    FinSight RAG — Project Explained
+         A Guide for Non-Technical People (Plain English, No Jargon)
+================================================================================
+
+
+WHAT IS THIS PROJECT?
+---------------------
+
+FinSight RAG is a smart computer program that reads financial documents
+and answers your questions about them — in plain English.
+
+Think of it as a super-powered research assistant:
+  - You ask: "What was Apple's revenue last year?"
+  - It reads through hundreds of pages of financial reports
+  - It gives you the exact answer with proof of where it found it
+  - It tells you how confident it is that the answer is correct
+
+It works with two types of documents:
+  1. Official government financial reports (called SEC filings)
+     from any public company — Apple, Tesla, Microsoft, Amazon, etc.
+  2. Your own documents — you can upload any PDF, text file, or
+     spreadsheet and ask questions about it.
+
+
+WHY DOES THIS EXIST? (The Problem It Solves)
+---------------------------------------------
+
+Every public company in the United States is legally required to file
+detailed financial reports with the government (the SEC). These reports
+include:
+
+  - How much money the company made (revenue, profit)
+  - What risks the company faces
+  - How they spend their money
+  - What they expect for the future
+
+The problem? These reports are:
+
+  * Incredibly long — Apple's annual report alone is 80+ pages
+  * Written in dense legal and financial language
+  * Scattered across different government websites
+  * Nearly impossible to compare across companies without hours of work
+
+An analyst or investor who wants to answer even a simple question like
+"How does Microsoft's profit compare to Apple's?" would need to:
+
+  1. Go to the SEC website
+  2. Find Apple's report
+  3. Download it
+  4. Search through 80 pages for the revenue number
+  5. Do the same for Microsoft
+  6. Manually compare the two numbers
+
+This takes HOURS. FinSight does it in SECONDS.
+
+
+HOW DOES IT WORK? (The Simple Version)
+---------------------------------------
+
+Think of FinSight as a librarian who does three things:
+
+
+STEP 1: "READING THE BOOKS" (Getting the Documents)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  - The system automatically downloads financial reports from the
+    government's SEC EDGAR database (or you can upload your own files)
+  - It cleans up the messy formatting (these documents are full of
+    legal boilerplate, headers, footers, and formatting junk)
+  - It breaks each document into small, digestible pieces — like
+    cutting a textbook into index cards, each covering one topic
+  - Each piece gets a label: which company, what year, which section
+    (Business, Risk Factors, Financial Statements, etc.)
+
+
+STEP 2: "ORGANIZING THE LIBRARY" (Understanding the Content)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  This is where the AI magic happens:
+
+  - Each piece of text is converted into a "fingerprint" — a
+    mathematical representation of what it MEANS, not just what words
+    it contains
+  - This means the system understands that "revenue" and "net sales"
+    are the same concept, even though they're different words
+  - These fingerprints are stored in a super-fast searchable database
+    — like a card catalog that can search by meaning, not just keywords
+  - The system uses a special AI model trained specifically on
+    financial text, so it understands financial terminology better
+    than a general-purpose AI
+
+
+STEP 3: "ANSWERING YOUR QUESTION" (The RAG Pipeline)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  When you ask a question, FIVE things happen in sequence:
+
+  1. UNDERSTANDING YOUR QUESTION
+     The system figures out what kind of question you're asking:
+     - Is it a simple fact? ("What was Apple's revenue?")
+     - Is it a comparison? ("How does Apple compare to Microsoft?")
+     - Is it about trends? ("How has revenue changed over 3 years?")
+     - Is it about risks? ("What are the biggest risk factors?")
+
+  2. FINDING RELEVANT INFORMATION (Smart Search)
+     The system searches for relevant pieces using TWO methods
+     at the same time:
+
+     Method A — Meaning Search: Finds pieces that are conceptually
+     similar to your question, even if they use completely different
+     words. If you ask about "money the company earned," it will also
+     find pieces that talk about "revenue" or "net sales."
+
+     Method B — Keyword Search: Finds pieces with the exact numbers
+     and terms you mentioned. This is great for finding specific
+     dollar amounts like "$383 million."
+
+     Then it combines both results and uses yet another AI model to
+     precisely rank which pieces are most relevant to your question.
+
+  3. WRITING THE ANSWER
+     The top 5 most relevant document pieces are sent to a powerful
+     AI language model (similar to ChatGPT), along with strict rules:
+     - ONLY use information from the provided pieces (no making things up)
+     - CITE exactly which piece each fact came from
+     - Include specific numbers with proper units
+     - If the answer isn't in the documents, say so honestly
+
+  4. FACT-CHECKING THE ANSWER
+     Before showing you the answer, the system automatically checks
+     it for accuracy using THREE different methods:
+
+     Check A — Logic Check: Does the answer logically follow from the
+     source text? (Uses an AI model trained to detect contradictions)
+
+     Check B — Number Check: Does every number in the answer actually
+     exist in the source documents? (Uses fuzzy matching — "383,285"
+     and "$383.3 billion" are recognized as the same number)
+
+     Check C — Consistency Check: If the system generates the same
+     answer multiple times, do the answers agree with each other?
+
+     These three checks combine into a single confidence score from
+     0 to 100:
+       - 80-100 (GREEN): High confidence — answer is well-supported
+       - 60-79  (YELLOW): Medium confidence — some claims may need
+                          human verification
+       - Below 60 (RED): Low confidence — flagged for manual review
+
+  5. SHOWING YOU THE RESULT
+     You get:
+     - The answer in plain English
+     - The confidence score (GREEN/YELLOW/RED badge)
+     - The exact source excerpts so you can verify anything yourself
+     - How long it took to generate the answer
+
+
+THE UPLOAD & ASK FEATURE
+------------------------
+
+This is a newer feature that makes FinSight useful beyond just
+government filings. Here's how it works:
+
+  1. You go to the "Upload & Ask" page in the web interface
+  2. You drag-and-drop any document:
+     - PDF files (research papers, annual reports, contracts)
+     - Text files (meeting notes, transcripts)
+     - HTML files (saved web pages)
+     - CSV files (spreadsheets, data tables)
+  3. The system processes your document in a few seconds
+  4. You can then ask ANY question about it:
+     - "Summarize the key findings"
+     - "What financial metrics are mentioned?"
+     - "What does section 3 say about risks?"
+  5. You get the same high-quality, fact-checked answers as with
+     SEC filings
+
+Example use cases:
+  - Upload a company's investor presentation and ask questions
+  - Upload meeting notes and find specific decisions or action items
+  - Upload a research paper and get a summary of the methodology
+  - Upload a financial spreadsheet and ask about trends in the data
+
+
+WHO IS THIS FOR?
+----------------
+
+  Financial Analysts
+    Quick answers from SEC filings without reading 80-page documents.
+    Compare companies in seconds instead of hours.
+
+  Investors (Individual or Institutional)
+    Research companies before investing. Understand risk factors.
+    Track how a company's performance has changed over the years.
+
+  Compliance Teams
+    Check risk factor disclosures. Find specific legal language
+    in filings. Audit trail for every query.
+
+  Business Students & Researchers
+    Learn about companies by asking questions naturally.
+    Compare industry trends across multiple companies.
+
+  Anyone Working with Long Documents
+    Upload any document and get instant, cited answers.
+    Especially useful for contracts, reports, and research papers.
+
+
+WHAT MAKES THIS DIFFERENT FROM CHATGPT?
+----------------------------------------
+
+  1. GROUNDED IN REAL DOCUMENTS
+     ChatGPT generates answers from its training data (which may be
+     outdated or incorrect). FinSight ONLY answers from the actual
+     documents it has been given — and tells you exactly which
+     paragraph the answer came from.
+
+  2. BUILT-IN FACT-CHECKING
+     ChatGPT doesn't tell you if it's guessing. FinSight runs
+     automatic hallucination detection and gives you a confidence
+     score so you know when to trust the answer vs. verify it yourself.
+
+  3. SPECIALIZED FOR FINANCIAL TEXT
+     FinSight uses AI models specifically trained on financial
+     language, so it understands financial jargon, abbreviations,
+     and table formats better than general-purpose AI.
+
+  4. SOURCE CITATIONS
+     Every claim includes a citation [like this] pointing to the
+     exact paragraph in the original document. You can always verify.
+
+  5. COMPARISON AND TREND ANALYSIS
+     Built-in tools for side-by-side company comparisons and
+     year-over-year trend analysis that ChatGPT can't easily do.
+
+
+THE TECHNOLOGY BEHIND IT (For the Curious)
+------------------------------------------
+
+  You don't need to understand this to use FinSight, but if someone
+  asks what technologies it uses, here's a simplified breakdown:
+
+  "RAG" stands for "Retrieval Augmented Generation" — it's a technique
+  where instead of asking AI to answer from memory (which can be wrong),
+  you first RETRIEVE the relevant documents and then ask the AI to
+  answer ONLY from those documents.
+
+  The specific technologies:
+
+  Programming Language:    Python 3.11+
+  Web Framework:           FastAPI (the engine that runs the API)
+  AI Brain:                Qwen 72B / Claude / GPT-4o (the AI that
+                           writes the answers — user's choice)
+  Financial AI:            FinBERT (understands financial language)
+  Search Engine:           ChromaDB (finds relevant document pieces)
+  Fact-Checker:            BART-MNLI (detects contradictions)
+  User Interface:          Streamlit (the web dashboard you interact with)
+  Database:                SQLite (stores filing records and query logs)
+  Data Source:             SEC EDGAR (U.S. government filing database)
+
+
+HOW TO EXPLAIN THIS IN A CONVERSATION
+--------------------------------------
+
+  Short version (10 seconds):
+  "It's an AI system that reads financial reports and answers
+  questions about them — with built-in fact-checking."
+
+  Medium version (30 seconds):
+  "Companies file detailed financial reports with the government,
+  but they're hundreds of pages long. FinSight uses AI to read
+  these reports and answer questions in plain English — like
+  'What was Apple's revenue?' or 'How do Apple and Microsoft compare?'
+  It also checks its own answers for accuracy and tells you how
+  confident it is. You can also upload your own documents and ask
+  questions about them."
+
+  Detailed version (2 minutes):
+  "FinSight RAG is a financial intelligence tool. It connects to the
+  government's SEC database, downloads company financial reports,
+  and breaks them into searchable pieces using AI. When you ask a
+  question, it searches through these pieces using both meaning-based
+  and keyword-based search, picks the most relevant ones, and sends
+  them to a powerful AI model to generate an answer. But here's what
+  makes it special: before showing you the answer, it runs three
+  different fact-checking algorithms to detect if the AI made
+  anything up. You get a confidence score (green, yellow, or red)
+  and the exact source paragraphs. You can also upload your own PDF
+  or text files and ask questions about those. It's like having a
+  financial analyst who reads everything instantly and always shows
+  their work."
+
+
+FREQUENTLY ASKED QUESTIONS
+---------------------------
+
+  Q: Does this cost money to use?
+  A: The software itself is free. However, it needs an AI service to
+     generate answers. You can use HuggingFace (free tier available)
+     or paid services like Anthropic Claude or OpenAI GPT-4.
+
+  Q: Is this legal?
+  A: Yes. SEC filings are public government documents. Anyone can
+     download and analyze them.
+
+  Q: How accurate is it?
+  A: The system targets 85%+ answer faithfulness (meaning the answer
+     matches the source documents 85%+ of the time). The built-in
+     confidence score tells you when the answer might need human
+     verification.
+
+  Q: Can it replace a financial analyst?
+  A: No. It's a tool to help analysts work faster, not replace them.
+     It handles the time-consuming research part (finding and reading
+     documents) but the interpretation and decision-making still
+     requires human judgment.
+
+  Q: What kinds of documents can I upload?
+  A: PDF files, plain text files (.txt), HTML web pages, and CSV
+     spreadsheets. Maximum size is 20 MB per file.
+
+  Q: Does it store my uploaded documents?
+  A: The processed text chunks are stored locally in the system's
+     database. The system doesn't upload anything to the cloud unless
+     you configure it to use a cloud-based AI model.
+
+  Q: How long does it take to get an answer?
+  A: Typically 1-3 seconds for a standard query. Complex comparisons
+     or trend analyses may take slightly longer.
+
+
+================================================================================
+  This document was created to help explain the FinSight RAG project
+  to non-technical audiences. For technical documentation, see README.md.
+================================================================================

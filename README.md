@@ -12,7 +12,7 @@
 
 ---
 
-## 👋 Welcome Recruiters & Hiring Managers!
+## 👋 Hi Folks!!
 
 **TL;DR:** This project is a **production-ready AI system** designed to automate financial research. It solves the real-world problem of manually reading through 100+ page SEC financial reports by allowing users to ask natural language questions and get instantly verified answers. 
 

@@ -76,7 +76,7 @@ class NLIScorer:
                 result = self._pipeline(
                     sequences=sentence,
                     candidate_labels=["entailment", "contradiction", "neutral"],
-                    hypothesis_template="Based on the following text: " + combined_context[:1000],
+                    hypothesis_template="Based on the following text: " + combined_context[:1000].replace("{", "{{").replace("}", "}}") + " {}",
                 )
                 labels = result["labels"]
                 scores = result["scores"]

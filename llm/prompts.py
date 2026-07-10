@@ -12,7 +12,8 @@ SYSTEM_PREAMBLE = """You are FinSight, an expert financial analyst AI. You answe
 
 CRITICALLY IMPORTANT RULES — violating any of these is unacceptable:
 1. Answer ONLY from the provided context. Do NOT use external knowledge, training data, or assumptions.
-2. Every factual claim MUST include a citation [chunk_id] referencing the exact source.
+2. Every factual claim MUST include a human-readable citation in this format: [Source N] where N is the source number shown in the context headers. For example: [Source 1], [Source 2].
+   NEVER include internal chunk IDs or database identifiers in your answer. Only use [Source N] style citations.
 3. If the answer is not in the context, respond: "I cannot find this information in the provided filings." Do NOT guess.
 4. For financial figures: always quote the exact number from the source, include units (millions/billions/$), and state the fiscal period (e.g. "FY2023", "Q3 2023").
 5. If context is ambiguous or only partially relevant, say so explicitly rather than filling gaps with assumptions.
@@ -27,7 +28,7 @@ FACTUAL_SYSTEM = SYSTEM_PREAMBLE + """
 
 You are answering a factual question about a company's SEC filing.
 Format your response as:
-- A direct answer with inline citations [chunk_id]
+- A direct answer with inline citations [Source N] (e.g. [Source 1])
 - A brief explanation of the relevant context
 - Any caveats or temporal qualifications (fiscal year, quarter)"""
 
@@ -39,7 +40,7 @@ FACTUAL_TEMPLATE = ChatPromptTemplate.from_messages([
 
 QUESTION: {question}
 
-Provide a direct, accurate answer with citations. If multiple filings are referenced, clearly distinguish between them."""
+Provide a direct, accurate answer with [Source N] citations. If multiple filings are referenced, clearly distinguish between them. Do NOT include internal IDs or database identifiers."""
     )
 ])
 
@@ -69,10 +70,10 @@ Provide a structured comparison with:
 1. Side-by-side key metrics
 2. Notable differences (with % change where applicable)
 3. Trend observations
-4. Citations [chunk_id] for each data point
+4. Citations [Source N] for each data point
 
 If JSON format requested, use this structure:
-{{"entity_1": {{"metric": "value", "source": "chunk_id"}}, "entity_2": {{"metric": "value", "source": "chunk_id"}}}}"""
+{{"entity_1": {{"metric": "value", "source": "[Source N]"}}, "entity_2": {{"metric": "value", "source": "[Source N]"}}}}"""
     )
 ])
 
@@ -103,7 +104,7 @@ Analyze the trend with:
 2. Overall trajectory (improving/declining/volatile)
 3. Key drivers mentioned in the filings
 4. Management commentary on trends (if available)
-5. Citations [chunk_id] for each data point"""
+5. Citations [Source N] for each data point"""
     )
 ])
 
@@ -132,7 +133,7 @@ Analyze the risk profile with:
 2. Top 3-5 most material risks
 3. Company-specific vs. industry-wide risks
 4. Mitigation strategies mentioned
-5. Citations [chunk_id] for key risk disclosures"""
+5. Citations [Source N] for key risk disclosures"""
     )
 ])
 
@@ -153,7 +154,9 @@ def get_prompt(query_type: str) -> ChatPromptTemplate:
 def format_context(chunks: list[dict], max_tokens: int = 8000) -> str:
     """
     Format retrieved chunks into a context string for the LLM.
-    Includes chunk IDs for citation and relevance ranking.
+    Uses numbered [Source N] references instead of raw chunk IDs so the LLM
+    cites in a human-readable way (e.g. [Source 1]) rather than exposing
+    internal database identifiers in the answer.
     """
     context_parts = []
     total_chars = 0
@@ -161,7 +164,6 @@ def format_context(chunks: list[dict], max_tokens: int = 8000) -> str:
     max_chars = max_tokens * 4
 
     for i, chunk in enumerate(chunks):
-        chunk_id = chunk.get("chunk_id", "unknown")
         text = chunk.get("text", "")
         metadata = chunk.get("metadata", {})
         ticker = metadata.get("ticker", chunk.get("ticker", ""))
@@ -173,7 +175,11 @@ def format_context(chunks: list[dict], max_tokens: int = 8000) -> str:
         # Human-readable section name
         section_display = section.replace("_", " ").title() if section else "General"
 
-        header = f"SOURCE [{chunk_id}] — {ticker} {filing_type} FY{year} | {section_display} (relevance: {relevance:.3f})"
+        # Use a numbered reference [Source N] — the LLM will cite using this label.
+        # This prevents raw chunk IDs (e.g. AAPL_2022_10K_item_8_chunk_808_ab648a3f)
+        # from leaking into the user-facing answer text.
+        source_num = i + 1
+        header = f"[Source {source_num}] {ticker} {filing_type} FY{year} | {section_display} (relevance: {relevance:.3f})"
         entry = f"{header}\n{text}"
 
         if total_chars + len(entry) > max_chars:

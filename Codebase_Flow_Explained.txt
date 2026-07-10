@@ -1,0 +1,61 @@
+=========================================================
+FinSight RAG - Codebase Structure & Execution Flow
+=========================================================
+
+1. DIRECTORY STRUCTURE OVERVIEW
+---------------------------------------------------------
+- `ui/`          : Streamlit frontend (User Interface).
+- `api/`         : FastAPI backend application, routers, and middleware.
+- `llm/`         : Large Language Model integrations, prompt templates, LCEL chains, and query classification.
+- `retrieval/`   : Hybrid retrieval logic (Dense, Sparse/BM25, RRF fusion, Cross-encoder re-ranking).
+- `embeddings/`  : Embedding models (MiniLM, FinBERT) and ChromaDB vector store interactions.
+- `hallucination/`: Modules to detect if the LLM hallucinated (NLI scoring, attribution, consistency).
+- `ingestion/`   : Document parsing, chunking, and loading into the database.
+- `db/`          : SQLite database models and connection for logging/metadata.
+- `scripts/`     : Setup and utility scripts.
+- `tests/`       : Unit and integration tests.
+
+2. HOW THE SYSTEM STARTS
+---------------------------------------------------------
+The application runs as two separate processes:
+1. **The Backend Server**: Started via `uvicorn api.main:app --reload`. 
+   - Execution begins in `api/main.py`.
+   - It initializes FastAPI, sets up CORS/Rate limiting, connects to the SQLite database (`db/connection.py`), and mounts the API routes (like `/api/v1/query`).
+2. **The Frontend App**: Started via `streamlit run ui/app.py`.
+   - Execution begins in `ui/app.py`.
+   - It renders the graphical web interface where users can type their financial questions, upload documents, and adjust settings.
+
+3. STEP-BY-STEP EXECUTION FLOW (When a user asks a question)
+---------------------------------------------------------
+
+**Step 1: The User Asks a Question (Frontend)**
+- The user types a question into the Streamlit UI (`ui/app.py`).
+- Streamlit takes this text and makes an HTTP POST request to the backend FastAPI server (specifically hitting the endpoint defined in `api/routers/query.py`).
+
+**Step 2: Query Classification (Backend)**
+- In `api/routers/query.py`, the request is received.
+- It is first sent to the `QueryClassifier` (`llm/query_classifier.py`). 
+- The classifier analyzes the intent of the question and categorizes it into one of four types: FACTUAL, COMPARATIVE, TREND, or RISK. It also extracts named entities like Tickers (e.g., AAPL) or Years (e.g., 2023).
+
+**Step 3: Hybrid Document Retrieval**
+- The backend now needs to find the relevant document chunks to answer the question. It calls `HybridRetriever.retrieve()` (`retrieval/hybrid_retriever.py`).
+- This orchestrates a 5-stage pipeline:
+  a. **Dense Retrieval** (`retrieval/dense_retriever.py`): Converts the query into vector embeddings and searches ChromaDB for semantic similarity.
+  b. **Sparse Retrieval** (`retrieval/bm25_retriever.py`): Looks for exact keyword matches using the BM25 algorithm.
+  c. **RRF Fusion** (`retrieval/rrf_fusion.py`): Merges and normalizes the results from both Dense and Sparse retrieval.
+  d. **Re-Ranking** (`retrieval/cross_encoder.py`): A heavy cross-encoder ML model re-scores the top chunks to ensure absolute relevance.
+  e. **Financial Boosting**: Artificially bumps up scores for tables and numerical data.
+
+**Step 4: Answer Generation (LLM)**
+- The top-ranked context chunks are combined with the user's question and sent to `FinSightChain.invoke()` or `stream()` (`llm/chains.py`).
+- Based on the Query Class (from Step 2), it selects a specific specialized prompt from `llm/prompts.py` (e.g., FACTUAL_TEMPLATE).
+- The assembled prompt (Instructions + Context + Question) is sent to the LLM via `llm/llm_client.py` using LangChain. The LLM generates the answer.
+
+**Step 5: Hallucination Verification**
+- If hallucination checking is enabled, the generated answer and the context chunks are passed to the `CompositeHallucinationScorer` (`hallucination/scorer.py`).
+- It uses sub-modules (like `hallucination/nli_scorer.py` which we just fixed) to mathematically evaluate if the LLM's answer is truly supported by the retrieved context, returning a confidence score (0-100).
+
+**Step 6: Logging and Final Response**
+- The backend logs the query, the generated answer, the hallucination score, and latency into the local SQLite database (`db/models.py`).
+- The backend packages the answer, the score, and the exact source chunks used, and sends them back as a JSON/Streaming HTTP response.
+- Finally, the Streamlit UI (`ui/app.py`) parses this response and renders the clean, formatted answer for the user to read!

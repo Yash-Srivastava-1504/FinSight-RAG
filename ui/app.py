@@ -128,6 +128,24 @@ def api_call(method: str, endpoint: str, **kwargs):
         return None, f"API error: {str(e)}"
 
 
+def clean_answer(text: str) -> str:
+    """
+    Remove raw internal chunk ID brackets from the LLM answer.
+    The LLM is instructed to use [Source N] citations, but as a safety net
+    we strip any long chunk ID patterns like [AAPL_2022_10K_item_8_chunk_808_ab648a3f]
+    that may still leak through.
+    Human-readable citations like [Source 1], [Source 2] are intentionally preserved.
+    """
+    import re
+    # Match bracketed tokens that look like internal chunk IDs:
+    # e.g. [AAPL_2022_10K_item_8_fin_chunk_808_ab648a3f]
+    # Pattern: bracket containing word chars/underscores, at least one underscore-digit combo
+    text = re.sub(r'\[[A-Z]{2,6}_\d{4}_\w+\]', '', text)
+    # Clean up any double spaces left behind
+    text = re.sub(r'  +', ' ', text)
+    return text.strip()
+
+
 # ============================================================
 # Sidebar Navigation
 # ============================================================
@@ -236,7 +254,7 @@ if "🔍 Query Interface" in page:
                 st.markdown("")
             
             # Answer in glass card
-            st.markdown(f'<div class="glass-card">{data["answer"]}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="glass-card">{clean_answer(data["answer"])}</div>', unsafe_allow_html=True)
             
             # Metadata
             col1, col2, col3 = st.columns(3)
@@ -374,7 +392,7 @@ elif "📄 Upload & Ask" in page:
                     )
                     st.markdown("")
 
-                st.markdown(f'<div class="glass-card">{data["answer"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="glass-card">{clean_answer(data["answer"])}</div>', unsafe_allow_html=True)
 
                 # Metadata
                 col_m1, col_m2 = st.columns(2)
@@ -459,7 +477,7 @@ elif "📊 Comparison Mode" in page:
             
             # Narrative
             st.markdown("### 📝 Analysis")
-            st.markdown(f'<div class="glass-card">{data["narrative"]}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="glass-card">{clean_answer(data["narrative"])}</div>', unsafe_allow_html=True)
             st.metric("Latency", f"{data.get('latency_ms', 0)}ms")
 
 
